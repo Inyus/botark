@@ -9,7 +9,6 @@ import antigravityIcon from "@/assets/platforms/antigravity.png"
 import cueIcon from "@/assets/platforms/cue.svg"
 import dsBotIcon from "@/assets/platforms/ds-bot.svg"
 import orcaIcon from "@/assets/platforms/orca.svg"
-import todayIcon from "@/assets/platforms/today.png"
 
 /**
  * Official brand marks, keyed by platform. Muse uses the white app icon from
@@ -30,8 +29,7 @@ const ICONS: Partial<Record<PlatformId, string>> = {
   antigravity: antigravityIcon,
   cue: cueIcon,
   "ds-bot": dsBotIcon,
-  orca: orcaIcon,
-  today: todayIcon
+  orca: orcaIcon
 }
 
 export function platformIcon(id: PlatformId | undefined): string | undefined {
