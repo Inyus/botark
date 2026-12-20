@@ -1,4 +1,15 @@
 import type { DispatchMcpBridge } from './dispatchMcp'
+import type {
+  TodayAuthStatus,
+  TodayImportRequest,
+  TodayMessagesRequest,
+  TodayMessagesResult,
+  TodayRpcRequest,
+  TodayRpcResult,
+  TodaySendRequest,
+  TodaySendResult
+} from './today'
+import type { FoAskRequest, FoAskResult, FoAuthStatus, FoConfigureRequest, FoConversationRequest, FoConversationResult, FoConversationsResult, FoReplyRequest } from './fo'
 import type { SlackBridge } from './slack'
 import type { WorkspaceBridge } from './workspace'
 import type { PortalBridge } from './workspacePortal'
@@ -176,8 +187,13 @@ export interface MuseBridge {
   }): Promise<unknown>
   previewWorkspaceFile(
     accountId: string,
-    path: string
-  ): Promise<{ path: string; mimeType: string; dataBase64: string; byteLength: number }>
+    path: string,
+    options?: import('./ipc').MuseWorkspaceFileRequestOptions
+  ): Promise<{ path: string; mimeType: string; dataBase64: string; byteLength: number; truncated?: boolean }>
+  downloadWorkspaceFile?(
+    accountId: string,
+    request: import('./ipc').MuseWorkspaceDownloadRequest
+  ): Promise<import('./ipc').MuseWorkspaceDownloadResult>
   uploadWorkspaceFile(
     accountId: string,
     args: { filename: string; mimeType: string; dataBase64: string }
@@ -232,6 +248,29 @@ export interface HarkBridge {
   clearAuth(accountId: string): Promise<HarkAuthStatus>
   rpc(request: HarkRpcRequest): Promise<HarkRpcResponse>
   onEvent(listener: (event: HarkMainEvent) => void): () => void
+}
+
+export interface TodayBridge {
+  authStatus(accountId: string): Promise<TodayAuthStatus>
+  listAccounts(): Promise<TodayAuthStatus[]>
+  importCredentials(request: TodayImportRequest): Promise<TodayAuthStatus>
+  clearAuth(accountId: string): Promise<TodayAuthStatus>
+  sendMessage(request: TodaySendRequest): Promise<TodaySendResult>
+  messages(request: TodayMessagesRequest): Promise<TodayMessagesResult>
+  rpc(request: TodayRpcRequest): Promise<TodayRpcResult>
+  openLogin(accountId: string): Promise<TodayAuthStatus>
+  cancelLogin?(accountId: string): Promise<void>
+}
+
+export interface FoBridge {
+  authStatus(accountId: string): Promise<FoAuthStatus>
+  listAccounts(): Promise<FoAuthStatus[]>
+  configure(request: FoConfigureRequest): Promise<FoAuthStatus>
+  clearAuth(accountId: string): Promise<FoAuthStatus>
+  ask(request: FoAskRequest): Promise<FoAskResult>
+  reply(request: FoReplyRequest): Promise<FoAskResult>
+  listConversations(accountId: string): Promise<FoConversationsResult>
+  getConversation(request: FoConversationRequest): Promise<FoConversationResult>
 }
 
 export interface DotBridge {
@@ -329,6 +368,11 @@ export interface MobileSyncBridge {
   onSendCommand(listener: (command: MobileSendCommand) => MobileSendResult): () => void
   onSendRoomCommand(listener: (command: MobileRoomSendCommand) => MobileSendResult): () => void
   onCreateRoomCommand?(listener: (command: MobileRoomCreateCommand) => MobileRoomCreateResult): () => void
+  onDecideDecisionCommand?(
+    listener: (
+      command: import('./mobileSync').MobileDecisionDecideCommand
+    ) => Promise<import('./mobileSync').MobileDecisionDecideResult> | import('./mobileSync').MobileDecisionDecideResult
+  ): () => void
 }
 
 export interface VaultBridge {
@@ -357,6 +401,8 @@ export interface BotHubBridge {
   readonly grok: GrokBridge
   readonly hark: HarkBridge
   readonly dot: DotBridge
+  readonly today?: TodayBridge
+  readonly fo?: FoBridge
   readonly hermes: HermesBridge
   readonly antigravity: AntigravityBridge
   readonly geminiWeb?: GeminiWebBridge

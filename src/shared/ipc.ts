@@ -92,6 +92,8 @@ export const MUSE_CHANNELS = {
   selectOption: 'bothub:muse:select-option',
   /** fs.raw preview for workspace image/file paths. */
   previewWorkspaceFile: 'bothub:muse:files:preview',
+  /** Full artifact/file download with native save dialog. */
+  downloadWorkspaceFile: 'bothub:muse:files:download',
   /** Chunked fs.write eager upload → file_ref path. */
   uploadWorkspaceFile: 'bothub:muse:files:upload',
   /** Fetch Muse virtual avatar & persona identity (identity / peers.avatar / IDENTITY.md). */
@@ -157,6 +159,21 @@ export interface MuseMediaPartView {
   imageId?: string
   mimeType?: string
 }
+
+export interface MuseWorkspaceFileRequestOptions {
+  artifactId?: string
+  name?: string
+  sessionId?: string
+}
+
+export interface MuseWorkspaceDownloadRequest extends MuseWorkspaceFileRequestOptions {
+  path?: string
+  mimeType?: string
+}
+
+export type MuseWorkspaceDownloadResult =
+  | { ok: true; canceled: true }
+  | { ok: true; canceled: false; filePath: string; filename: string; byteLength: number }
 
 export type MuseRichWidgetView =
   | {
@@ -351,6 +368,7 @@ export type MuseMainEvent =
       messageId: string
       text: string
       done: boolean
+      spontaneous?: boolean
       widgets?: MuseOptionWidgetView[]
       richWidgets?: MuseRichWidgetView[]
       tools?: MuseToolCallView[]
@@ -911,6 +929,29 @@ export type GrokRpcResponse =
   | { ok: true; data: unknown }
   | { ok: false; status: number; code?: string; message: string; body?: string }
 
+
+export const TODAY_CHANNELS = {
+  authStatus: 'bothub:today:auth-status',
+  listAccounts: 'bothub:today:list-accounts',
+  importCredentials: 'bothub:today:import-credentials',
+  clearAuth: 'bothub:today:clear-auth',
+  sendMessage: 'bothub:today:send-message',
+  messages: 'bothub:today:messages',
+  rpc: 'bothub:today:rpc',
+  openLogin: 'bothub:today:open-login',
+  cancelLogin: 'bothub:today:cancel-login'
+} as const
+
+export const FO_CHANNELS = {
+  authStatus: 'bothub:fo:auth-status',
+  listAccounts: 'bothub:fo:list-accounts',
+  configure: 'bothub:fo:configure',
+  clearAuth: 'bothub:fo:clear-auth',
+  ask: 'bothub:fo:ask',
+  reply: 'bothub:fo:reply',
+  listConversations: 'bothub:fo:list-conversations',
+  getConversation: 'bothub:fo:get-conversation'
+} as const
 
 export const HARK_CHANNELS = {
   openLogin: 'bothub:hark:open-login',
@@ -1526,7 +1567,7 @@ export interface SecurityStoreAudit {
 
 export interface SecurityAccountAudit {
   accountId: string
-  platformId?: 'meta-muse' | 'grok' | 'hark' | 'dot' | 'hermes' | 'antigravity' | 'cue' | 'ds-bot' | 'gemini' | 'gemini-web' | 'orca'
+  platformId?: 'meta-muse' | 'grok' | 'hark' | 'dot' | 'hermes' | 'antigravity' | 'cue' | 'ds-bot' | 'gemini' | 'gemini-web' | 'orca' | 'today' | 'fo'
   partition: string
   transportProtocol: string
   credentialIsolation: string
@@ -1553,7 +1594,7 @@ export interface SecurityVaultStatus {
 
 export interface VaultStatusRequest {
   accountId?: string
-  platformId?: 'meta-muse' | 'grok' | 'hark' | 'dot' | 'hermes' | 'antigravity' | 'cue' | 'ds-bot' | 'gemini' | 'gemini-web' | 'orca'
+  platformId?: 'meta-muse' | 'grok' | 'hark' | 'dot' | 'hermes' | 'antigravity' | 'cue' | 'ds-bot' | 'gemini' | 'gemini-web' | 'orca' | 'today' | 'fo'
 }
 
 export const CUE_CHANNELS = {
@@ -2166,18 +2207,26 @@ export interface GeminiWebAuthStatus {
   error?: string
 }
 
+export interface GeminiWebSendAttachment {
+  name: string
+  mimeType: string
+  size: number
+  dataBase64?: string
+}
+
 export interface GeminiWebSendRequest {
   accountId: string
   conversationId: string
   sessionId?: string
   text: string
+  attachments?: GeminiWebSendAttachment[]
   clientMessageId?: string
   gemId?: string
 }
 
 export type GeminiWebSendResponse =
   | { ok: true; sessionId: string; messageId: string }
-  | { ok: false; status: number; message: string }
+  | { ok: false; status: number; message: string; code?: string }
 
 export interface GeminiWebRpcRequest {
   accountId: string

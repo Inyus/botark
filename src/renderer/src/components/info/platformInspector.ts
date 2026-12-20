@@ -144,6 +144,22 @@ export const PLATFORM_INSPECTORS: Record<PlatformId, PlatformInspectorSpec> = {
     supportsWebSession: false,
     supportsQuickNewConversation: false,
     tabs: [{ id: 'overview', label: 'Overview' }]
+  },
+  today: {
+    platformId: 'today',
+    displayName: 'Today',
+    protocolLabel: 'Today API · /v1/messages',
+    supportsWebSession: false,
+    supportsQuickNewConversation: false,
+    tabs: [{ id: 'overview', label: 'Overview' }]
+  },
+  fo: {
+    platformId: 'fo',
+    displayName: 'Fo',
+    protocolLabel: 'Fo MCP · mcp.api.wajo.ai/fo',
+    supportsWebSession: false,
+    supportsQuickNewConversation: false,
+    tabs: [{ id: 'overview', label: 'Overview' }]
   }
 }
 

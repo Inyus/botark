@@ -11,7 +11,9 @@ export const PROXY_POOL_PLATFORMS: ReadonlySet<PlatformId> = new Set([
   'gemini',
   'gemini-web',
   'antigravity',
-  'cue'
+  'cue',
+  'today',
+  'fo'
 ])
 
 function nextAvailableName(taken: ReadonlySet<string>, base: string): string {
@@ -99,10 +101,11 @@ export function newCueBotName(bots: ReadonlyArray<{ name: string }>, agentName: 
 
 export function syncedCueBotName(
   others: ReadonlyArray<{ name: string }>,
-  bot: Pick<Bot, 'name' | 'selectedAgentId'>,
+  bot: Pick<Bot, 'name' | 'selectedAgentId' | 'nameLocked'>,
   agent: { id: string; name: string },
   handle: string
 ): string {
+  if (bot.nameLocked) return bot.name
   const previousName = bot.name.trim()
   const agentName = cueAgentName(agent.name)
   const isPlaceholderUpgrade = isCuePlaceholderAgentId(bot.selectedAgentId) &&

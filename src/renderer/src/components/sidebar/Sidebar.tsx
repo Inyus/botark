@@ -62,7 +62,11 @@ export function Sidebar({ onAddBot }: SidebarProps) {
                   ? 'ds-bot-accounts'
                   : selectedPlatformId === 'orca'
                     ? 'orca-accounts'
-                    : 'muse-accounts'
+                    : selectedPlatformId === 'today'
+                      ? 'today-accounts'
+                      : selectedPlatformId === 'fo'
+                        ? 'fo-accounts'
+                      : 'muse-accounts'
 
   // Typing while the sidebar has focus starts a search.
   const typeToSearch = (event: KeyboardEvent<HTMLDivElement>) => {
